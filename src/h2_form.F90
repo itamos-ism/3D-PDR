@@ -46,11 +46,16 @@ FUNCTION H2_FORMATION_RATE(GAS_TEMPERATURE,GRAIN_TEMPERATURE) RESULT(RATE)
 !  [MRNDUST] The Cazaux & Tielens (2002,2004) silicate and graphite cross
 !  sections above are themselves size-distribution integrals for one fixed
 !  literature grain population; they do not depend on the grain radius of
-!  params.dat. Rescale both by the ratio of the MRN-integrated total
-!  cross section per H nucleus of the model (evaluated for metallicity = 1,
-!  since METALLICITY multiplies the final rate) to TOTAL_CROSS_SECTION,
-!  preserving the silicate:graphite split.
-   MRN_XSEC_RATIO=MRN_SIGMA_PER_NH(1.0D0)/TOTAL_CROSS_SECTION
+!  params.dat. The rate below adds the silicate and graphite terms (as in
+!  Cazaux & Spaans 2009, A&A, 496, 365, eqn 11), so the total grain area
+!  is SILICATE+GRAPHITE (1.638D-21), not TOTAL_CROSS_SECTION (6.273D-22).
+!  Rescale both by the ratio of the MRN-integrated cross section per H
+!  nucleus of the model (evaluated for metallicity = 1, since METALLICITY
+!  multiplies the final rate) to their sum, so that together they carry
+!  exactly the MRN area, preserving the silicate:graphite split.
+!  (Dividing by TOTAL_CROSS_SECTION instead, as before 2026-12, made the
+!  effective area 2.61 times the MRN value.)
+   MRN_XSEC_RATIO=MRN_SIGMA_PER_NH(1.0D0)/(SILICATE_CROSS_SECTION+GRAPHITE_CROSS_SECTION)
    SILICATE_CROSS_SECTION=SILICATE_CROSS_SECTION*MRN_XSEC_RATIO
    GRAPHITE_CROSS_SECTION=GRAPHITE_CROSS_SECTION*MRN_XSEC_RATIO
 #endif
